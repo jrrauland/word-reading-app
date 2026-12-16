@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e3a8a">
+<title>Wörter-Karten</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Verdana,"DejaVu Sans",Arial,sans-serif;background:#eef2ff;color:#1f2937}
+body{display:flex;flex-direction:column;max-width:900px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e3a8a;color:#fff;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:120px}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none}
+.sw input{width:42px;height:24px;appearance:none;background:#94a3b8;border-radius:12px;position:relative;outline:none;cursor:pointer;transition:.2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked{background:#22c55e}
+.sw input:checked::after{left:20px}
+button{font:inherit;cursor:pointer;border:none}
+.hbtn{background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+.chips{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;flex-shrink:0}
+.chip{background:#fff;border:2px solid #c7d2fe;color:#1e3a8a;border-radius:20px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.chip.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+main{flex:1;display:flex;flex-direction:column;padding:6px 14px 14px;min-height:0}
+.scene{flex:1;perspective:1200px;min-height:300px;position:relative}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(30,58,138,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
+.face.back{transform:rotateY(180deg);background:#f0fdf4}
+.word{font-size:clamp(42px,13vw,96px);font-weight:bold;line-height:1.15;word-break:keep-all;letter-spacing:.02em}
+.word .s0{color:#1d4ed8}.word .s1{color:#c2410c}
+.word .dot{color:#9ca3af;font-weight:normal;margin:0 .04em}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.big{border-radius:16px;padding:14px 22px;font-size:18px;color:#fff;background:#1e3a8a;min-width:150px}
+.big.rec{background:#dc2626}
+.big.recording{background:#7f1d1d;animation:pulse 1s infinite}
+.big.play{background:#0f766e}
+.big.ok{background:#16a34a}.big.again{background:#d97706}
+.big.ghost{background:#e0e7ff;color:#1e3a8a}
+.big[hidden]{display:none}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(220,38,38,.25)}}
+.hint{font-size:13px;color:#6b7280}
+nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px}
+nav button{background:#fff;border:2px solid #c7d2fe;color:#1e3a8a;border-radius:14px;padding:12px 18px;font-size:20px}
+nav span{font-size:15px;color:#475569}
+.empty{display:flex;align-items:center;justify-content:center;flex:1;color:#64748b;text-align:center;padding:30px}
+#manage{position:fixed;inset:0;background:#eef2ff;overflow:auto;padding:14px;display:none;max-width:900px;margin:0 auto;z-index:5}
+#manage.open{display:block}
+#manage h2{margin:6px 0 12px;font-size:20px}
+.form{background:#fff;border-radius:14px;padding:12px;display:grid;gap:8px;margin-bottom:12px}
+.form input{font:inherit;font-size:16px;padding:10px;border:2px solid #c7d2fe;border-radius:10px;width:100%}
+.form .hint{margin:0}
+.wl{background:#fff;border-radius:14px;padding:4px 12px}
+.wi{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e5e7eb;font-size:16px}
+.wi:last-child{border:none}
+.wi .t{flex:1}.wi small{color:#6b7280}
+.wi button{background:none;font-size:18px;padding:4px 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tools button{background:#1e3a8a;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:90%;text-align:center}
+#toast.show{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <h1>📇 Wörter-Karten</h1>
+  <label class="sw"><input type="checkbox" id="sylToggle"> Silben</label>
+  <button class="hbtn" id="shuffleBtn" title="Mischen">🔀</button>
+  <button class="hbtn" id="manageBtn" title="Wörter verwalten">⚙️ Wörter</button>
+</header>
+<div class="chips" id="chips"></div>
+<main id="mainArea">
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="face front" id="front">
+        <div class="word" id="wordFront"></div>
+        <div class="row">
+          <button class="big rec" id="recBtn">🎤 Aufnehmen</button>
+          <button class="big play" id="playRecFront" hidden>▶ Meine Aufnahme</button>
+        </div>
+        <button class="big ghost" id="flipBtn">🔄 Umdrehen</button>
+        <div class="hint">Sprich das Wort laut, dann dreh die Karte um.</div>
+      </div>
+      <div class="face back" id="back">
+        <div class="word" id="wordBack"></div>
+        <div class="row">
+          <button class="big" id="speakBtn">🔊 Anhören</button>
+          <button class="big play" id="playRecBack" hidden>▶ Meine Aufnahme</button>
+        </div>
+        <div class="row">
+          <button class="big ok" id="okBtn">✓ Gut</button>
+          <button class="big again" id="againBtn">↻ Nochmal üben</button>
+        </div>
+        <button class="big ghost" id="flipBack">🔄 Zurück</button>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <button id="prevBtn" aria-label="Zurück">◀</button>
+    <span id="counter"></span>
+    <button id="nextBtn" aria-label="Weiter">▶</button>
+  </nav>
+</main>
+
+<section id="manage">
+  <div class="row" style="justify-content:space-between"><h2>Wörter verwalten</h2><button class="hbtn" style="background:#1e3a8a" id="closeManage">✕ Schließen</button></div>
+  <div class="form">
+    <input id="inWord" placeholder="Wort, z. B. Biene" autocomplete="off" autocapitalize="off">
+    <input id="inSyl" placeholder="Mit Silben, z. B. Bie·ne (Punkt: · oder -)" autocomplete="off" autocapitalize="off">
+    <input id="inTag" placeholder="Gruppe, z. B. ie – ei" autocomplete="off" list="tagList">
+    <datalist id="tagList"></datalist>
+    <button class="big" id="addBtn" style="width:100%">+ Wort hinzufügen</button>
+    <p class="hint">Silben: Mit „-“ trennen, die App macht daraus „·“. Ohne Silbeneingabe bleibt das Wort ungetrennt.</p>
+  </div>
+  <div class="tools">
+    <button id="expWords">⬇ Wörter exportieren</button>
+    <button id="impWords">⬆ Wörter importieren</button>
+    <button id="impAudio">🔊 Audio importieren</button>
+    <button id="resetStats">Statistik zurücksetzen</button>
+  </div>
+  <input type="file" id="fileWords" accept=".json,application/json" hidden>
+  <input type="file" id="fileAudio" accept=".json,application/json" hidden>
+  <p class="hint" id="audioInfo"></p>
+  <div class="wl" id="wordList"></div>
+</section>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Startwörter: Gruppe → Wörter (Silben mit - getrennt) ---------- */
+const DEFAULTS = {
+  "ie – ei": "Bie-ne,Wie-se,Lie-be,Zie-ge,Spie-gel,Tier,Flie-ge,Ei-mer,Sei-fe,Rei-se,Bein,Stein,Zeit,Kleid,Fei-er,Eis",
+  "b – p": "Ball,Bär,Bett,Bus,Ba-na-ne,Brot,Bir-ne,Pa-pa,Post,Pilz,Pup-pe,Pin-sel,Piz-za,Park,Pau-se",
+  "au – eu": "Haus,Maus,Au-to,Au-ge,Baum,Frau,Eu-le,Feu-er,Beu-tel,neu,Heu",
+  "sch – ch": "Schu-le,Ta-sche,Fisch,Buch,Kü-che,Milch,Schaf,Bach,Ku-chen,Dach",
+  "Einfach": "Ma-ma,O-ma,Ha-se,Na-se,Son-ne,Mond,Hund,Kat-ze,Tisch,Lö-we"
+};
+
+const DOT = "·";
+const $ = s => document.querySelector(s);
+const LS = (k,d) => { try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
+const SV = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+
+function buildDefaults(){
+  const out=[];
+  for(const tag in DEFAULTS){
+    DEFAULTS[tag].split(",").forEach(sy=>{
+      const s=sy.trim().replace(/-/g,DOT);
+      out.push({w:s.split(DOT).join(""), s, tag});
+    });
+  }
+  return out;
+}
+
+/* ---------- Zustand ---------- */
+let words = LS("wk_words", null) || buildDefaults();
+let stats = LS("wk_stats", {});
+let showSyl = LS("wk_syl", true);
+let deck = LS("wk_deck", "Alle");
+let deckWords = [];
+let pos = 0;
+let flipped = false;
+
+function saveWords(){ SV("wk_words", words); }
+function cur(){ return deckWords[pos]; }
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),3500);
+}
+
+/* ---------- IndexedDB (Aufnahmen + Audio) ---------- */
+const DB = {
+  db:null,
+  open(){ return new Promise((res,rej)=>{
+    const r=indexedDB.open("woerterkarten",1);
+    r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore("audio"); d.createObjectStore("rec"); };
+    r.onsuccess=()=>{ this.db=r.result; res(); };
+    r.onerror=()=>rej(r.error);
+  }); },
+  req(store,mode,fn){ return new Promise((res,rej)=>{
+    if(!this.db){ res(undefined); return; }
+    const t=this.db.transaction(store,mode); const rq=fn(t.objectStore(store));
+    t.oncomplete=()=>res(rq&&rq.result); t.onerror=()=>rej(t.error);
+  }); },
+  get(st,k){ return this.req(st,"readonly",s=>s.get(k)); },
+  put(st,k,v){ return this.req(st,"readwrite",s=>s.put(v,k)); },
+  keys(st){ return this.req(st,"readonly",s=>s.getAllKeys()); },
+  del(st,k){ return this.req(st,"readwrite",s=>s.delete(k)); }
+};
+
+/* ---------- Wortdarstellung ---------- */
+function renderWord(el, w){
+  el.textContent="";
+  if(!showSyl){ el.textContent=w.w; return; }
+  w.s.split(DOT).forEach((part,i,arr)=>{
+    const sp=document.createElement("span"); sp.className="s"+(i%2); sp.textContent=part; el.appendChild(sp);
+    if(i<arr.length-1){ const d=document.createElement("span"); d.className="dot"; d.textContent=DOT; el.appendChild(d); }
+  });
+}
+
+/* ---------- Decks ---------- */
+function tags(){ return [...new Set(words.map(w=>w.tag).filter(Boolean))]; }
+function difficult(w){ const s=stats[w.w]; return s && s.again>s.ok; }
+function buildDeck(keepShuffle){
+  let list;
+  if(deck==="Alle") list=words.slice();
+  else if(deck==="Schwierige") list=words.filter(difficult);
+  else list=words.filter(w=>w.tag===deck);
+  if(!list.length && deck!=="Alle"){ /* leerer Stapel */ }
+  deckWords=list; pos=0; flipped=false;
+}
+function renderChips(){
+  const box=$("#chips"); box.textContent="";
+  ["Alle",...tags(),"Schwierige"].forEach(name=>{
+    const b=document.createElement("button"); b.className="chip"+(name===deck?" on":""); b.textContent=name==="Schwierige"?"⭐ Schwierige":name;
+    b.onclick=()=>{ deck=name; SV("wk_deck",deck); buildDeck(); renderChips(); renderCard(); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Karte anzeigen ---------- */
+let audioCur=null;
+function stopAudio(){
+  if(audioCur){ try{audioCur.pause();}catch(e){} audioCur=null; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+}
+async function renderCard(){
+  stopRecording(true); stopAudio();
+  const scene=$("#scene"), nav=$("nav");
+  document.querySelectorAll(".empty").forEach(e=>e.remove());
+  if(!deckWords.length){
+    scene.style.display="none"; nav.style.display="none";
+    const e=document.createElement("div"); e.className="empty";
+    e.textContent = deck==="Schwierige" ? "Noch keine schwierigen Wörter. Drück bei einer Karte „Nochmal üben“, dann erscheint sie hier." : "Keine Wörter in diesem Stapel.";
+    $("#mainArea").insertBefore(e, scene); return;
+  }
+  scene.style.display=""; nav.style.display="";
+  const w=cur();
+  renderWord($("#wordFront"),w); renderWord($("#wordBack"),w);
+  $("#card").classList.toggle("flipped",flipped);
+  $("#counter").textContent=(pos+1)+" / "+deckWords.length;
+  updateRecButtons();
+}
+function setFlip(f){
+  flipped=f; $("#card").classList.toggle("flipped",flipped);
+  stopRecording(false);
+  if(flipped) setTimeout(speakWord,350);
+}
+function go(d){
+  if(!deckWords.length) return;
+  pos=(pos+d+deckWords.length)%deckWords.length; flipped=false; renderCard();
+}
+
+/* ---------- Sprechen (vorgenerierte TTS-Datei, sonst Gerätestimme) ---------- */
+async function playBlob(blob){
+  stopAudio();
+  const url=URL.createObjectURL(blob); const a=new Audio(url); audioCur=a;
+  a.onended=()=>{ URL.revokeObjectURL(url); if(audioCur===a) audioCur=null; };
+  try{ await a.play(); }catch(e){ toast("Wiedergabe nicht möglich."); }
+}
+async function speakWord(){
+  const w=cur(); if(!w) return;
+  let blob=null; try{ blob=await DB.get("audio",w.w); }catch(e){}
+  if(blob){ playBlob(blob); return; }
+  if(!("speechSynthesis" in window)){ toast("Keine Sprachausgabe auf diesem Gerät."); return; }
+  stopAudio();
+  const u=new SpeechSynthesisUtterance(w.w); u.lang="de-DE"; u.rate=0.8;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("de"));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Aufnahme ---------- */
+let mr=null, chunks=[], recStream=null, recTimer=null;
+function stopRecording(discard){
+  if(mr && mr.state==="recording"){ mr._discard=!!discard; try{ mr.stop(); }catch(e){} }
+  clearTimeout(recTimer);
+}
+function setRecUI(on){
+  const b=$("#recBtn");
+  b.classList.toggle("recording",on);
+  b.textContent=on?"⏹ Stopp":"🎤 Aufnehmen";
+}
+async function toggleRec(){
+  if(mr && mr.state==="recording"){ stopRecording(false); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    toast("Aufnahme geht hier nicht. Die App muss über https:// geöffnet werden."); return;
+  }
+  try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ toast("Mikrofon nicht erlaubt. Bitte in den Browser-Einstellungen freigeben."); return; }
+  stopAudio();
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"];
+  const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  const rec=new MediaRecorder(recStream, mt?{mimeType:mt}:undefined);
+  mr=rec; chunks=[];
+  const wordKey=cur().w;
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  rec.onstop=async()=>{
+    recStream.getTracks().forEach(t=>t.stop()); setRecUI(false);
+    if(!rec._discard && chunks.length){
+      const blob=new Blob(chunks,{type:rec.mimeType||mt||"audio/webm"});
+      try{ await DB.put("rec",wordKey,blob); }catch(e){ toast("Aufnahme konnte nicht gespeichert werden."); }
+      updateRecButtons();
+    }
+  };
+  rec.start(); setRecUI(true);
+  recTimer=setTimeout(()=>{ if(rec.state==="recording") rec.stop(); },8000);
+}
+let recToken=0;
+async function updateRecButtons(){
+  const t=++recToken; const w=cur(); if(!w) return;
+  let b=null; try{ b=await DB.get("rec",w.w); }catch(e){}
+  if(t!==recToken) return;
+  $("#playRecFront").hidden=!b; $("#playRecBack").hidden=!b;
+}
+async function playRec(){
+  const w=cur(); if(!w) return;
+  let b=null; try{ b=await DB.get("rec",w.w); }catch(e){}
+  if(b) playBlob(b);
+}
+
+/* ---------- Bewertung ---------- */
+function mark(ok){
+  const w=cur(); if(!w) return;
+  const s=stats[w.w]||(stats[w.w]={ok:0,again:0});
+  if(ok) s.ok++; else s.again++;
+  SV("wk_stats",stats);
+  if(deck==="Schwierige" && ok && !difficult(w)){
+    deckWords.splice(pos,1);
+    if(pos>=deckWords.length) pos=0;
+    flipped=false; renderCard();
+  } else go(1);
+}
+
+/* ---------- Wörter verwalten ---------- */
+function download(name, text){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+async function renderManage(){
+  const dl=$("#tagList"); dl.textContent="";
+  tags().forEach(t=>{ const o=document.createElement("option"); o.value=t; dl.appendChild(o); });
+  let audioKeys=[]; try{ audioKeys=await DB.keys("audio")||[]; }catch(e){}
+  const have=new Set(audioKeys);
+  const missing=words.filter(w=>!have.has(w.w)).length;
+  $("#audioInfo").textContent = "Wörter: "+words.length+" · mit vorgenerierter Stimme: "+(words.length-missing)+" · ohne (Gerätestimme): "+missing;
+  const box=$("#wordList"); box.textContent="";
+  words.forEach((w,i)=>{
+    const r=document.createElement("div"); r.className="wi";
+    const t=document.createElement("div"); t.className="t";
+    t.textContent=w.s+" "; const sm=document.createElement("small"); sm.textContent=(w.tag?"· "+w.tag:"")+(have.has(w.w)?" · 🔊":""); t.appendChild(sm);
+    const del=document.createElement("button"); del.textContent="🗑"; del.title="Löschen";
+    del.onclick=()=>{ if(confirm("„"+w.w+"“ löschen?")){ words.splice(i,1); saveWords(); renderManage(); } };
+    r.appendChild(t); r.appendChild(del); box.appendChild(r);
+  });
+}
+function addWord(){
+  let syl=$("#inSyl").value.trim().replace(/[-–.]/g,DOT);
+  let w=$("#inWord").value.trim();
+  if(!w && syl) w=syl.split(DOT).join("");
+  if(!w){ toast("Bitte ein Wort eingeben."); return; }
+  if(!syl) syl=w;
+  if(syl.split(DOT).join("")!==w){ toast("Silben und Wort passen nicht zusammen: „"+syl.split(DOT).join("")+"“ ≠ „"+w+"“"); return; }
+  if(words.some(x=>x.w===w)){ toast("Das Wort gibt es schon."); return; }
+  words.push({w,s:syl,tag:$("#inTag").value.trim()});
+  saveWords(); $("#inWord").value=""; $("#inSyl").value=""; renderManage();
+}
+function importWords(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const arr=JSON.parse(r.result); if(!Array.isArray(arr)) throw 0;
+      let n=0;
+      arr.forEach(x=>{
+        if(x&&typeof x.w==="string"&&!words.some(y=>y.w===x.w)){
+          words.push({w:x.w,s:typeof x.s==="string"?x.s:x.w,tag:x.tag||""}); n++;
+        }
+      });
+      saveWords(); renderManage(); toast(n+" Wörter hinzugefügt.");
+    }catch(e){ toast("Datei nicht lesbar."); }
+  };
+  r.readAsText(file);
+}
+function b64ToBlob(b64,type){
+  const bin=atob(b64), u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type});
+}
+function importAudio(file){
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const obj=JSON.parse(r.result); let n=0;
+      for(const k in obj){ if(typeof obj[k]==="string"){ await DB.put("audio",k,b64ToBlob(obj[k],"audio/mpeg")); n++; } }
+      renderManage(); toast(n+" Audio-Dateien gespeichert.");
+    }catch(e){ toast("Audio-Datei nicht lesbar."); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Start ---------- */
+function bind(){
+  $("#sylToggle").checked=showSyl;
+  $("#sylToggle").onchange=e=>{ showSyl=e.target.checked; SV("wk_syl",showSyl); if(deckWords.length){renderWord($("#wordFront"),cur());renderWord($("#wordBack"),cur());} };
+  $("#shuffleBtn").onclick=()=>{ shuffleArr(deckWords); pos=0; flipped=false; renderCard(); toast("Karten gemischt"); };
+  $("#flipBtn").onclick=()=>setFlip(true);
+  $("#flipBack").onclick=()=>setFlip(false);
+  $("#recBtn").onclick=toggleRec;
+  $("#playRecFront").onclick=playRec; $("#playRecBack").onclick=playRec;
+  $("#speakBtn").onclick=speakWord;
+  $("#okBtn").onclick=()=>mark(true); $("#againBtn").onclick=()=>mark(false);
+  $("#prevBtn").onclick=()=>go(-1); $("#nextBtn").onclick=()=>go(1);
+  $("#manageBtn").onclick=()=>{ renderManage(); $("#manage").classList.add("open"); };
+  $("#closeManage").onclick=()=>{ $("#manage").classList.remove("open"); if(deck!=="Alle"&&!tags().includes(deck)&&deck!=="Schwierige") deck="Alle"; buildDeck(); renderChips(); renderCard(); };
+  $("#addBtn").onclick=addWord;
+  $("#expWords").onclick=()=>download("woerter.json",JSON.stringify(words,null,1));
+  $("#impWords").onclick=()=>$("#fileWords").click();
+  $("#fileWords").onchange=e=>{ if(e.target.files[0]) importWords(e.target.files[0]); e.target.value=""; };
+  $("#impAudio").onclick=()=>$("#fileAudio").click();
+  $("#fileAudio").onchange=e=>{ if(e.target.files[0]) importAudio(e.target.files[0]); e.target.value=""; };
+  $("#resetStats").onclick=()=>{ if(confirm("Alle ✓/↻-Zähler löschen?")){ stats={}; SV("wk_stats",stats); buildDeck(); renderChips(); renderCard(); } };
+}
+(async function init(){
+  try{ await DB.open(); }catch(e){ toast("Speicher nicht verfügbar – Aufnahmen gehen nicht."); }
+  if(!tags().includes(deck) && deck!=="Alle" && deck!=="Schwierige") deck="Alle";
+  bind(); buildDeck(); renderChips(); renderCard();
+  if("speechSynthesis" in window) speechSynthesis.getVoices();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
