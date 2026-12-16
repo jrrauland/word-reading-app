@@ -1,5 +1,5 @@
 // Offline-Cache für die Wörter-Karten (nur über https:// / GitHub Pages aktiv)
-const CACHE = "woerterkarten-v1";
+const CACHE = "woerterkarten-v2";
 const FILES = ["./", "index.html"];
 
 self.addEventListener("install", e => {

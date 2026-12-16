@@ -10,14 +10,15 @@
 html,body{margin:0;height:100%;font-family:Verdana,"DejaVu Sans",Arial,sans-serif;background:#eef2ff;color:#1f2937}
 body{display:flex;flex-direction:column;max-width:900px;margin:0 auto}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e3a8a;color:#fff;flex-wrap:wrap}
-header h1{font-size:18px;margin:0;flex:1;min-width:120px}
+header h1{font-size:18px;margin:0;flex:1;min-width:110px}
 .sw{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none}
-.sw input{width:42px;height:24px;appearance:none;background:#94a3b8;border-radius:12px;position:relative;outline:none;cursor:pointer;transition:.2s}
+.sw input{width:42px;height:24px;appearance:none;-webkit-appearance:none;background:#94a3b8;border-radius:12px;position:relative;outline:none;cursor:pointer;transition:.2s}
 .sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .sw input:checked{background:#22c55e}
 .sw input:checked::after{left:20px}
 button{font:inherit;cursor:pointer;border:none}
 .hbtn{background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+.hbtn[hidden]{display:none}
 .chips{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;flex-shrink:0}
 .chip{background:#fff;border:2px solid #c7d2fe;color:#1e3a8a;border-radius:20px;padding:7px 14px;font-size:14px;white-space:nowrap}
 .chip.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
@@ -25,10 +26,9 @@ main{flex:1;display:flex;flex-direction:column;padding:6px 14px 14px;min-height:
 .scene{flex:1;perspective:1200px;min-height:300px;position:relative}
 .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s}
 .card.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(30,58,138,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:22px;box-shadow:0 6px 18px rgba(30,58,138,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center;cursor:pointer}
 .face.back{transform:rotateY(180deg);background:#f0fdf4}
-.word{font-size:clamp(42px,13vw,96px);font-weight:bold;line-height:1.15;word-break:keep-all;letter-spacing:.02em}
-.word .s0{color:#1d4ed8}.word .s1{color:#c2410c}
+.word{font-size:clamp(42px,13vw,96px);font-weight:bold;line-height:1.15;word-break:keep-all;letter-spacing:.02em;color:#111827}
 .word .dot{color:#9ca3af;font-weight:normal;margin:0 .04em}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 .big{border-radius:16px;padding:14px 22px;font-size:18px;color:#fff;background:#1e3a8a;min-width:150px}
@@ -37,6 +37,7 @@ main{flex:1;display:flex;flex-direction:column;padding:6px 14px 14px;min-height:
 .big.play{background:#0f766e}
 .big.ok{background:#16a34a}.big.again{background:#d97706}
 .big.ghost{background:#e0e7ff;color:#1e3a8a}
+.big.fbk{background:#6d28d9;min-width:0;padding:10px 16px;font-size:15px}
 .big[hidden]{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(220,38,38,.25)}}
 .hint{font-size:13px;color:#6b7280}
@@ -47,26 +48,43 @@ nav span{font-size:15px;color:#475569}
 #manage{position:fixed;inset:0;background:#eef2ff;overflow:auto;padding:14px;display:none;max-width:900px;margin:0 auto;z-index:5}
 #manage.open{display:block}
 #manage h2{margin:6px 0 12px;font-size:20px}
+#manage h3{margin:18px 0 8px;font-size:16px}
 .form{background:#fff;border-radius:14px;padding:12px;display:grid;gap:8px;margin-bottom:12px}
-.form input{font:inherit;font-size:16px;padding:10px;border:2px solid #c7d2fe;border-radius:10px;width:100%}
+.form input,.form select,.sel{font:inherit;font-size:16px;padding:10px;border:2px solid #c7d2fe;border-radius:10px;width:100%;background:#fff}
 .form .hint{margin:0}
 .wl{background:#fff;border-radius:14px;padding:4px 12px}
 .wi{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e5e7eb;font-size:16px}
 .wi:last-child{border:none}
 .wi .t{flex:1}.wi small{color:#6b7280}
 .wi button{background:none;font-size:18px;padding:4px 8px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
 .tools button{background:#1e3a8a;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20;max-width:90%;text-align:center}
+.tools .sel{width:auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90%;text-align:center}
 #toast.show{opacity:.95}
+#login{position:fixed;inset:0;background:linear-gradient(160deg,#1e3a8a,#4f46e5);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;padding:20px}
+#login[hidden]{display:none}
+#login h2{margin:0 0 8px;font-size:28px}
+#login button{min-width:240px;font-size:22px;padding:18px 24px;border-radius:18px;background:#fff;color:#1e3a8a}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modalbg[hidden]{display:none}
+.modalbox{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto;display:grid;gap:10px}
+.modalbox h3{margin:0;font-size:19px}
+.modalbox p{margin:0}
+.modalbox input[type=password],.modalbox input[type=text],.modalbox input:not([type]){font:inherit;font-size:20px;padding:10px;border:2px solid #c7d2fe;border-radius:10px;width:100%;text-align:center}
+.modalbox input:not([type]){text-align:left;font-size:16px}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 8px;background:#f3f4f6;border-radius:10px}
+.chk input{width:22px;height:22px}
 </style>
 </head>
 <body>
 <header>
   <h1>📇 Wörter-Karten</h1>
+  <button class="hbtn" id="acctBtn" title="Konto wechseln">👤</button>
   <label class="sw"><input type="checkbox" id="sylToggle"> Silben</label>
   <button class="hbtn" id="shuffleBtn" title="Mischen">🔀</button>
-  <button class="hbtn" id="manageBtn" title="Wörter verwalten">⚙️ Wörter</button>
+  <button class="hbtn" id="manageBtn" title="Wörter verwalten" hidden>⚙️ Wörter</button>
 </header>
 <div class="chips" id="chips"></div>
 <main id="mainArea">
@@ -79,7 +97,7 @@ nav span{font-size:15px;color:#475569}
           <button class="big play" id="playRecFront" hidden>▶ Meine Aufnahme</button>
         </div>
         <button class="big ghost" id="flipBtn">🔄 Umdrehen</button>
-        <div class="hint">Sprich das Wort laut, dann dreh die Karte um.</div>
+        <div class="hint">Sprich das Wort laut. Tippe auf die Karte, um sie umzudrehen.</div>
       </div>
       <div class="face back" id="back">
         <div class="word" id="wordBack"></div>
@@ -91,7 +109,10 @@ nav span{font-size:15px;color:#475569}
           <button class="big ok" id="okBtn">✓ Gut</button>
           <button class="big again" id="againBtn">↻ Nochmal üben</button>
         </div>
-        <button class="big ghost" id="flipBack">🔄 Zurück</button>
+        <div class="row">
+          <button class="big ghost" id="flipBack">🔄 Zurück</button>
+          <button class="big fbk" id="fbBtn">📝 Rückmeldung</button>
+        </div>
       </div>
     </div>
   </div>
@@ -103,26 +124,57 @@ nav span{font-size:15px;color:#475569}
 </main>
 
 <section id="manage">
-  <div class="row" style="justify-content:space-between"><h2>Wörter verwalten</h2><button class="hbtn" style="background:#1e3a8a" id="closeManage">✕ Schließen</button></div>
+  <div class="row" style="justify-content:space-between"><h2>Verwaltung</h2><button class="hbtn" style="background:#1e3a8a" id="closeManage">✕ Schließen</button></div>
+
+  <h3>Neues Wort</h3>
   <div class="form">
     <input id="inWord" placeholder="Wort, z. B. Biene" autocomplete="off" autocapitalize="off">
-    <input id="inSyl" placeholder="Mit Silben, z. B. Bie·ne (Punkt: · oder -)" autocomplete="off" autocapitalize="off">
+    <input id="inSyl" placeholder="Mit Silben, z. B. Bie-ne (Trennen mit Bindestrich)" autocomplete="off" autocapitalize="off">
     <input id="inTag" placeholder="Gruppe, z. B. ie – ei" autocomplete="off" list="tagList">
     <datalist id="tagList"></datalist>
     <button class="big" id="addBtn" style="width:100%">+ Wort hinzufügen</button>
     <p class="hint">Silben: Mit „-“ trennen, die App macht daraus „·“. Ohne Silbeneingabe bleibt das Wort ungetrennt.</p>
   </div>
+
+  <h3>Rückmeldungen</h3>
+  <div class="tools">
+    <select class="sel" id="fbAcc"></select>
+    <button id="fbClear">Alle dieses Kontos löschen</button>
+  </div>
+  <div class="wl" id="fbList"></div>
+  <div class="tools">
+    <button id="fbExport">⬇ Alle exportieren (Datei)</button>
+    <button id="fbCopy">📋 Als Text kopieren</button>
+  </div>
+  <p class="hint">Der Text lässt sich in den Chat mit Claude einfügen, um passende neue Übungswörter erstellen zu lassen.</p>
+
+  <h3>Wörter &amp; Audio</h3>
   <div class="tools">
     <button id="expWords">⬇ Wörter exportieren</button>
     <button id="impWords">⬆ Wörter importieren</button>
     <button id="impAudio">🔊 Audio importieren</button>
-    <button id="resetStats">Statistik zurücksetzen</button>
   </div>
   <input type="file" id="fileWords" accept=".json,application/json" hidden>
   <input type="file" id="fileAudio" accept=".json,application/json" hidden>
   <p class="hint" id="audioInfo"></p>
   <div class="wl" id="wordList"></div>
+
+  <h3>Konten</h3>
+  <div class="tools">
+    <button id="pinChange">PIN ändern</button>
+    <select class="sel" id="statAcc"></select>
+    <button id="resetStats">Zähler zurücksetzen</button>
+  </div>
+  <p class="hint">Die Konten trennen nur Statistik, Aufnahmen und Rückmeldungen. Sie sind kein Datenschutz: Wer sich mit Browser-Werkzeugen auskennt, kann die PIN umgehen.</p>
 </section>
+
+<div id="login" hidden>
+  <h2>Wer übt?</h2>
+  <button data-acc="admin">🔑 Admin</button>
+  <button data-acc="sara">🧒 Sara</button>
+  <button data-acc="test">🧪 Test</button>
+</div>
+<div class="modalbg" id="modal" hidden><div class="modalbox" id="modalBox"></div></div>
 <div id="toast"></div>
 
 <script>
@@ -135,11 +187,29 @@ const DEFAULTS = {
   "sch – ch": "Schu-le,Ta-sche,Fisch,Buch,Kü-che,Milch,Schaf,Bach,Ku-chen,Dach",
   "Einfach": "Ma-ma,O-ma,Ha-se,Na-se,Son-ne,Mond,Hund,Kat-ze,Tisch,Lö-we"
 };
+/* Fehlerarten für Rückmeldungen. tag = passende Wortgruppe, re = Muster für weitere Wörter */
+const TYPES = {
+  ie_ei:  {label:"ie ↔ ei",                tag:"ie – ei",   re:/ie|ei/i},
+  b_p:    {label:"b ↔ p",                  tag:"b – p",     re:/^[bp]/i},
+  d_t:    {label:"d ↔ t",                  tag:null,        re:/^[dt]/i},
+  g_k:    {label:"g ↔ k",                  tag:null,        re:/^[gk]/i},
+  au_eu:  {label:"au ↔ eu",                tag:"au – eu",   re:/au|eu/i},
+  sch_ch: {label:"sch / ch",               tag:"sch – ch",  re:/sch|ch/i},
+  order:  {label:"Buchstaben vertauscht oder ausgelassen", tag:null, re:null},
+  guess:  {label:"Wort geraten (anderes Wort gelesen)",    tag:null, re:null},
+  other:  {label:"Anderes",                tag:null,        re:null}
+};
+const ACCS = {
+  admin:{name:"Admin", icon:"🔑"},
+  sara: {name:"Sara",  icon:"🧒"},
+  test: {name:"Test",  icon:"🧪"}
+};
 
 const DOT = "·";
 const $ = s => document.querySelector(s);
 const LS = (k,d) => { try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
 const SV = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
 
 function buildDefaults(){
   const out=[];
@@ -153,21 +223,56 @@ function buildDefaults(){
 }
 
 /* ---------- Zustand ---------- */
-let words = LS("wk_words", null) || buildDefaults();
-let stats = LS("wk_stats", {});
-let showSyl = LS("wk_syl", true);
-let deck = LS("wk_deck", "Alle");
+let words = LS("wk_words", null) || buildDefaults();   // Wörter gelten für alle Konten
+let acc = null;                                        // aktives Konto
+let stats = {}, fb = [], showSyl = true, deck = "Alle";
 let deckWords = [];
 let pos = 0;
 let flipped = false;
+const K = n => "wk_"+acc+"_"+n;                        // Schlüssel pro Konto
 
 function saveWords(){ SV("wk_words", words); }
 function cur(){ return deckWords[pos]; }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function recKey(w){ return acc+"|"+w; }
 
 function toast(msg){
   const t=$("#toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),3500);
+}
+
+/* ---------- Dialoge ---------- */
+function openModal(){ const box=$("#modalBox"); box.textContent=""; $("#modal").hidden=false; return box; }
+function closeModal(){ $("#modal").hidden=true; }
+function hashPin(p){ let h=5381; for(const c of "wk"+p+"wk"){ h=((h<<5)+h+c.charCodeAt(0))|0; } return String(h); }
+function pinDialog(title){
+  return new Promise(res=>{
+    const box=openModal();
+    box.append(el("h3",null,title));
+    const inp=el("input"); inp.type="password"; inp.inputMode="numeric"; inp.maxLength=4; inp.placeholder="••••"; inp.autocomplete="off";
+    box.append(inp);
+    const row=el("div","row");
+    const ok=el("button","big","OK"), no=el("button","big ghost","Abbrechen");
+    row.append(ok,no); box.append(row);
+    const done=v=>{ closeModal(); res(v); };
+    ok.onclick=()=>{ if(!/^\d{4}$/.test(inp.value)){ toast("Bitte genau 4 Ziffern eingeben."); return; } done(inp.value); };
+    no.onclick=()=>done(null);
+    inp.onkeydown=e=>{ if(e.key==="Enter") ok.onclick(); };
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+async function setNewPin(){
+  const p1=await pinDialog("Neue Admin-PIN (4 Ziffern)"); if(p1===null) return false;
+  const p2=await pinDialog("PIN wiederholen"); if(p2===null) return false;
+  if(p1!==p2){ toast("Die PINs sind verschieden."); return false; }
+  SV("wk_pin",hashPin(p1)); toast("PIN gespeichert."); return true;
+}
+async function checkAdminPin(){
+  const stored=LS("wk_pin",null);
+  if(!stored){ toast("Bitte zuerst im Admin-Konto eine PIN festlegen."); return false; }
+  const p=await pinDialog("Admin-PIN"); if(p===null) return false;
+  if(hashPin(p)!==stored){ toast("Falsche PIN."); return false; }
+  return true;
 }
 
 /* ---------- IndexedDB (Aufnahmen + Audio) ---------- */
@@ -186,36 +291,52 @@ const DB = {
   }); },
   get(st,k){ return this.req(st,"readonly",s=>s.get(k)); },
   put(st,k,v){ return this.req(st,"readwrite",s=>s.put(v,k)); },
-  keys(st){ return this.req(st,"readonly",s=>s.getAllKeys()); },
-  del(st,k){ return this.req(st,"readwrite",s=>s.delete(k)); }
+  keys(st){ return this.req(st,"readonly",s=>s.getAllKeys()); }
 };
 
-/* ---------- Wortdarstellung ---------- */
-function renderWord(el, w){
-  el.textContent="";
-  if(!showSyl){ el.textContent=w.w; return; }
+/* ---------- Wortdarstellung (ohne Farben) ---------- */
+function renderWord(el_, w){
+  el_.textContent="";
+  if(!showSyl){ el_.textContent=w.w; return; }
   w.s.split(DOT).forEach((part,i,arr)=>{
-    const sp=document.createElement("span"); sp.className="s"+(i%2); sp.textContent=part; el.appendChild(sp);
-    if(i<arr.length-1){ const d=document.createElement("span"); d.className="dot"; d.textContent=DOT; el.appendChild(d); }
+    el_.appendChild(document.createTextNode(part));
+    if(i<arr.length-1){ el_.appendChild(el("span","dot",DOT)); }
   });
 }
 
-/* ---------- Decks ---------- */
+/* ---------- Stapel ---------- */
 function tags(){ return [...new Set(words.map(w=>w.tag).filter(Boolean))]; }
 function difficult(w){ const s=stats[w.w]; return s && s.again>s.ok; }
-function buildDeck(keepShuffle){
+function practiceWords(){
+  const out=[], seen=new Set();
+  const add=w=>{ if(!seen.has(w.w)){ seen.add(w.w); out.push(w); } };
+  fb.forEach(f=>{ const w=words.find(x=>x.w===f.w); if(w) add(w); });   // zuerst die Wörter mit Rückmeldung
+  const types=new Set(); fb.forEach(f=>(f.types||[]).forEach(t=>types.add(t)));
+  types.forEach(t=>{
+    const T=TYPES[t]; if(!T) return;
+    words.forEach(w=>{ if((T.tag && w.tag===T.tag) || (T.re && T.re.test(w.w))) add(w); });
+  });
+  return out;
+}
+function buildDeck(){
   let list;
   if(deck==="Alle") list=words.slice();
   else if(deck==="Schwierige") list=words.filter(difficult);
+  else if(deck==="Übungsstapel") list=practiceWords();
   else list=words.filter(w=>w.tag===deck);
-  if(!list.length && deck!=="Alle"){ /* leerer Stapel */ }
   deckWords=list; pos=0; flipped=false;
+}
+function validDeck(d){
+  return d==="Alle"||d==="Schwierige"||(d==="Übungsstapel"&&fb.length>0)||tags().includes(d);
 }
 function renderChips(){
   const box=$("#chips"); box.textContent="";
-  ["Alle",...tags(),"Schwierige"].forEach(name=>{
-    const b=document.createElement("button"); b.className="chip"+(name===deck?" on":""); b.textContent=name==="Schwierige"?"⭐ Schwierige":name;
-    b.onclick=()=>{ deck=name; SV("wk_deck",deck); buildDeck(); renderChips(); renderCard(); };
+  const names=["Alle",...tags(),"Schwierige"];
+  if(fb.length) names.push("Übungsstapel");
+  names.forEach(name=>{
+    const b=el("button","chip"+(name===deck?" on":""));
+    b.textContent = name==="Schwierige" ? "⭐ Schwierige" : name==="Übungsstapel" ? "🎯 Übungsstapel ("+practiceWords().length+")" : name;
+    b.onclick=()=>{ deck=name; SV(K("deck"),deck); buildDeck(); renderChips(); renderCard(); };
     box.appendChild(b);
   });
 }
@@ -232,8 +353,10 @@ async function renderCard(){
   document.querySelectorAll(".empty").forEach(e=>e.remove());
   if(!deckWords.length){
     scene.style.display="none"; nav.style.display="none";
-    const e=document.createElement("div"); e.className="empty";
-    e.textContent = deck==="Schwierige" ? "Noch keine schwierigen Wörter. Drück bei einer Karte „Nochmal üben“, dann erscheint sie hier." : "Keine Wörter in diesem Stapel.";
+    const e=el("div","empty");
+    e.textContent = deck==="Schwierige" ? "Noch keine schwierigen Wörter. Drück bei einer Karte „Nochmal üben“, dann erscheint sie hier."
+                  : deck==="Übungsstapel" ? "Der Übungsstapel ist leer. Für die gemeldeten Fehlerarten gibt es noch keine passenden Wörter."
+                  : "Keine Wörter in diesem Stapel.";
     $("#mainArea").insertBefore(e, scene); return;
   }
   scene.style.display=""; nav.style.display="";
@@ -247,6 +370,13 @@ function setFlip(f){
   flipped=f; $("#card").classList.toggle("flipped",flipped);
   stopRecording(false);
   if(flipped) setTimeout(speakWord,350);
+}
+let flipLock=false;
+function onFaceTap(e){
+  if(e.target.closest("button")) return;           // Knöpfe behalten ihre eigene Funktion
+  if(flipLock || !deckWords.length) return;
+  flipLock=true; setTimeout(()=>{flipLock=false;},450);
+  setFlip(!flipped);
 }
 function go(d){
   if(!deckWords.length) return;
@@ -295,13 +425,13 @@ async function toggleRec(){
   const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
   const rec=new MediaRecorder(recStream, mt?{mimeType:mt}:undefined);
   mr=rec; chunks=[];
-  const wordKey=cur().w;
+  const key=recKey(cur().w);
   rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   rec.onstop=async()=>{
     recStream.getTracks().forEach(t=>t.stop()); setRecUI(false);
     if(!rec._discard && chunks.length){
       const blob=new Blob(chunks,{type:rec.mimeType||mt||"audio/webm"});
-      try{ await DB.put("rec",wordKey,blob); }catch(e){ toast("Aufnahme konnte nicht gespeichert werden."); }
+      try{ await DB.put("rec",key,blob); }catch(e){ toast("Aufnahme konnte nicht gespeichert werden."); }
       updateRecButtons();
     }
   };
@@ -311,13 +441,13 @@ async function toggleRec(){
 let recToken=0;
 async function updateRecButtons(){
   const t=++recToken; const w=cur(); if(!w) return;
-  let b=null; try{ b=await DB.get("rec",w.w); }catch(e){}
+  let b=null; try{ b=await DB.get("rec",recKey(w.w)); }catch(e){}
   if(t!==recToken) return;
   $("#playRecFront").hidden=!b; $("#playRecBack").hidden=!b;
 }
 async function playRec(){
   const w=cur(); if(!w) return;
-  let b=null; try{ b=await DB.get("rec",w.w); }catch(e){}
+  let b=null; try{ b=await DB.get("rec",recKey(w.w)); }catch(e){}
   if(b) playBlob(b);
 }
 
@@ -326,7 +456,14 @@ function mark(ok){
   const w=cur(); if(!w) return;
   const s=stats[w.w]||(stats[w.w]={ok:0,again:0});
   if(ok) s.ok++; else s.again++;
-  SV("wk_stats",stats);
+  SV(K("stats"),stats);
+  if(!ok){
+    // „Nochmal üben“: Die Karte kommt in dieser Runde noch einmal, etwa 3 Karten später
+    const rest=deckWords.slice(pos+1);
+    if(!rest.some(x=>x.w===w.w)){
+      deckWords.splice(Math.min(pos+4,deckWords.length),0,w);
+    }
+  }
   if(deck==="Schwierige" && ok && !difficult(w)){
     deckWords.splice(pos,1);
     if(pos>=deckWords.length) pos=0;
@@ -334,27 +471,115 @@ function mark(ok){
   } else go(1);
 }
 
-/* ---------- Wörter verwalten ---------- */
-function download(name, text){
+/* ---------- Rückmeldung ---------- */
+async function openFeedback(){
+  const w=cur(); if(!w) return;
+  const box=openModal();
+  box.append(el("h3",null,"Rückmeldung: "+w.w));
+  box.append(el("p","hint","Was ist bei diesem Wort schiefgegangen?"));
+  const list=el("div","chk"), boxes={};
+  for(const k in TYPES){
+    const lab=el("label"); const cb=document.createElement("input"); cb.type="checkbox";
+    lab.append(cb, document.createTextNode(TYPES[k].label)); list.append(lab); boxes[k]=cb;
+  }
+  box.append(list);
+  const note=el("input"); note.placeholder="Kurze Notiz (optional)"; note.maxLength=120; box.append(note);
+  const row=el("div","row");
+  const save=el("button","big ok","Speichern"), no=el("button","big ghost","Abbrechen");
+  row.append(save,no); box.append(row);
+  no.onclick=closeModal;
+  save.onclick=()=>{
+    const types=Object.keys(boxes).filter(k=>boxes[k].checked), n=note.value.trim();
+    if(!types.length && !n){ toast("Bitte etwas ankreuzen oder eine Notiz schreiben."); return; }
+    fb.push({w:w.w,types,note:n,t:Date.now()});
+    SV(K("fb"),fb); closeModal(); renderChips();
+    toast("Rückmeldung gespeichert. Der 🎯 Übungsstapel ist aktualisiert.");
+  };
+}
+
+/* ---------- Konten ---------- */
+function showLogin(){
+  stopRecording(true); stopAudio();
+  $("#manage").classList.remove("open");
+  $("#login").hidden=false;
+}
+async function chooseAccount(id){
+  if(id==="admin"){
+    if(!LS("wk_pin",null)){
+      toast("Erster Start: Lege eine Admin-PIN fest.");
+      if(!(await setNewPin())) return;
+    } else if(!(await checkAdminPin())) return;
+  }
+  enter(id);
+}
+function enter(id){
+  acc=id;
+  stats=LS(K("stats"),{}); fb=LS(K("fb"),[]);
+  showSyl=LS(K("syl"), true);                 // Silben (Punkte) sind standardmäßig an, in allen Konten
+  deck=LS(K("deck"),"Alle"); if(!validDeck(deck)) deck="Alle";
+  $("#login").hidden=true;
+  $("#acctBtn").textContent=ACCS[id].icon+" "+ACCS[id].name;
+  $("#manageBtn").hidden=(id!=="admin");
+  $("#sylToggle").checked=showSyl;
+  buildDeck(); renderChips(); renderCard();
+}
+
+/* ---------- Verwaltung (nur Admin) ---------- */
+function download(name, text, type){
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.download=name;
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"})); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function readFb(id){ return LS("wk_"+id+"_fb",[]); }
+function allFeedback(){
+  const out=[];
+  for(const id in ACCS){
+    readFb(id).forEach(f=>out.push({
+      konto:ACCS[id].name, wort:f.w,
+      fehlerarten:(f.types||[]).map(t=>TYPES[t]?TYPES[t].label:t),
+      notiz:f.note||"", datum:new Date(f.t).toISOString().slice(0,10)
+    }));
+  }
+  return out;
+}
+function fbText(){
+  return allFeedback().map(f=>f.datum+" | "+f.konto+" | "+f.wort+" | "+(f.fehlerarten.join(", ")||"-")+" | "+(f.notiz||"-")).join("\n");
+}
+function renderFbList(){
+  const id=$("#fbAcc").value||"sara";
+  const box=$("#fbList"); box.textContent="";
+  const list=readFb(id);
+  if(!list.length){ const r=el("div","wi"); r.append(el("div","t","Keine Rückmeldungen.")); box.append(r); return; }
+  list.forEach((f,i)=>{
+    const r=el("div","wi"); const t=el("div","t");
+    t.textContent=f.w+" ";
+    const sm=el("small",null,"· "+((f.types||[]).map(x=>TYPES[x]?TYPES[x].label:x).join(", ")||"—")+(f.note?" · „"+f.note+"“":"")+" · "+new Date(f.t).toLocaleDateString("de-DE"));
+    t.append(sm);
+    const del=el("button",null,"🗑"); del.title="Löschen";
+    del.onclick=()=>{ list.splice(i,1); SV("wk_"+id+"_fb",list); if(id===acc) fb=list.slice(); renderFbList(); renderChips(); };
+    r.append(t,del); box.append(r);
+  });
 }
 async function renderManage(){
   const dl=$("#tagList"); dl.textContent="";
-  tags().forEach(t=>{ const o=document.createElement("option"); o.value=t; dl.appendChild(o); });
+  tags().forEach(t=>{ const o=el("option"); o.value=t; dl.appendChild(o); });
+  ["#fbAcc","#statAcc"].forEach(sel=>{
+    const s=$(sel); const prev=s.value||"sara"; s.textContent="";
+    for(const id in ACCS){ const o=el("option",null,ACCS[id].icon+" "+ACCS[id].name); o.value=id; s.appendChild(o); }
+    s.value=prev;
+  });
+  renderFbList();
   let audioKeys=[]; try{ audioKeys=await DB.keys("audio")||[]; }catch(e){}
   const have=new Set(audioKeys);
   const missing=words.filter(w=>!have.has(w.w)).length;
-  $("#audioInfo").textContent = "Wörter: "+words.length+" · mit vorgenerierter Stimme: "+(words.length-missing)+" · ohne (Gerätestimme): "+missing;
+  $("#audioInfo").textContent="Wörter: "+words.length+" · mit vorgenerierter Stimme: "+(words.length-missing)+" · ohne (Gerätestimme): "+missing;
   const box=$("#wordList"); box.textContent="";
   words.forEach((w,i)=>{
-    const r=document.createElement("div"); r.className="wi";
-    const t=document.createElement("div"); t.className="t";
-    t.textContent=w.s+" "; const sm=document.createElement("small"); sm.textContent=(w.tag?"· "+w.tag:"")+(have.has(w.w)?" · 🔊":""); t.appendChild(sm);
-    const del=document.createElement("button"); del.textContent="🗑"; del.title="Löschen";
+    const r=el("div","wi"); const t=el("div","t");
+    t.textContent=w.s+" "; t.append(el("small",null,(w.tag?"· "+w.tag:"")+(have.has(w.w)?" · 🔊":"")));
+    const del=el("button",null,"🗑"); del.title="Löschen";
     del.onclick=()=>{ if(confirm("„"+w.w+"“ löschen?")){ words.splice(i,1); saveWords(); renderManage(); } };
-    r.appendChild(t); r.appendChild(del); box.appendChild(r);
+    r.append(t,del); box.append(r);
   });
 }
 function addWord(){
@@ -403,30 +628,52 @@ function importAudio(file){
 
 /* ---------- Start ---------- */
 function bind(){
-  $("#sylToggle").checked=showSyl;
-  $("#sylToggle").onchange=e=>{ showSyl=e.target.checked; SV("wk_syl",showSyl); if(deckWords.length){renderWord($("#wordFront"),cur());renderWord($("#wordBack"),cur());} };
+  document.querySelectorAll("#login button").forEach(b=>{ b.onclick=()=>chooseAccount(b.dataset.acc); });
+  $("#acctBtn").onclick=showLogin;
+  $("#sylToggle").onchange=e=>{ showSyl=e.target.checked; SV(K("syl"),showSyl); if(deckWords.length){renderWord($("#wordFront"),cur());renderWord($("#wordBack"),cur());} };
   $("#shuffleBtn").onclick=()=>{ shuffleArr(deckWords); pos=0; flipped=false; renderCard(); toast("Karten gemischt"); };
+  $("#front").addEventListener("click",onFaceTap);
+  $("#back").addEventListener("click",onFaceTap);
   $("#flipBtn").onclick=()=>setFlip(true);
   $("#flipBack").onclick=()=>setFlip(false);
   $("#recBtn").onclick=toggleRec;
   $("#playRecFront").onclick=playRec; $("#playRecBack").onclick=playRec;
   $("#speakBtn").onclick=speakWord;
   $("#okBtn").onclick=()=>mark(true); $("#againBtn").onclick=()=>mark(false);
+  $("#fbBtn").onclick=openFeedback;
   $("#prevBtn").onclick=()=>go(-1); $("#nextBtn").onclick=()=>go(1);
-  $("#manageBtn").onclick=()=>{ renderManage(); $("#manage").classList.add("open"); };
-  $("#closeManage").onclick=()=>{ $("#manage").classList.remove("open"); if(deck!=="Alle"&&!tags().includes(deck)&&deck!=="Schwierige") deck="Alle"; buildDeck(); renderChips(); renderCard(); };
+  $("#manageBtn").onclick=()=>{ if(acc!=="admin") return; renderManage(); $("#manage").classList.add("open"); };
+  $("#closeManage").onclick=()=>{ $("#manage").classList.remove("open"); if(!validDeck(deck)) deck="Alle"; buildDeck(); renderChips(); renderCard(); };
   $("#addBtn").onclick=addWord;
   $("#expWords").onclick=()=>download("woerter.json",JSON.stringify(words,null,1));
   $("#impWords").onclick=()=>$("#fileWords").click();
   $("#fileWords").onchange=e=>{ if(e.target.files[0]) importWords(e.target.files[0]); e.target.value=""; };
   $("#impAudio").onclick=()=>$("#fileAudio").click();
   $("#fileAudio").onchange=e=>{ if(e.target.files[0]) importAudio(e.target.files[0]); e.target.value=""; };
-  $("#resetStats").onclick=()=>{ if(confirm("Alle ✓/↻-Zähler löschen?")){ stats={}; SV("wk_stats",stats); buildDeck(); renderChips(); renderCard(); } };
+  $("#fbAcc").onchange=renderFbList;
+  $("#fbClear").onclick=()=>{
+    const id=$("#fbAcc").value; if(!confirm("Alle Rückmeldungen von „"+ACCS[id].name+"“ löschen?")) return;
+    SV("wk_"+id+"_fb",[]); if(id===acc) fb=[]; renderFbList(); renderChips();
+  };
+  $("#fbExport").onclick=()=>{
+    if(!allFeedback().length){ toast("Keine Rückmeldungen vorhanden."); return; }
+    download("rueckmeldungen.json",JSON.stringify(allFeedback(),null,1));
+  };
+  $("#fbCopy").onclick=async()=>{
+    const t=fbText(); if(!t){ toast("Keine Rückmeldungen vorhanden."); return; }
+    try{ await navigator.clipboard.writeText(t); toast("Text kopiert."); }
+    catch(e){ download("rueckmeldungen.txt",t,"text/plain"); toast("Kopieren nicht möglich, als Datei gespeichert."); }
+  };
+  $("#pinChange").onclick=()=>setNewPin();
+  $("#resetStats").onclick=()=>{
+    const id=$("#statAcc").value; if(!confirm("Alle ✓/↻-Zähler von „"+ACCS[id].name+"“ löschen?")) return;
+    SV("wk_"+id+"_stats",{}); if(id===acc) stats={}; toast("Zähler zurückgesetzt.");
+  };
 }
 (async function init(){
   try{ await DB.open(); }catch(e){ toast("Speicher nicht verfügbar – Aufnahmen gehen nicht."); }
-  if(!tags().includes(deck) && deck!=="Alle" && deck!=="Schwierige") deck="Alle";
-  bind(); buildDeck(); renderChips(); renderCard();
+  bind();
+  $("#login").hidden=false;                      // Beim Start immer zuerst das Konto wählen
   if("speechSynthesis" in window) speechSynthesis.getVoices();
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
     navigator.serviceWorker.register("sw.js").catch(()=>{});
